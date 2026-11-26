@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tonewise – Speech Emotion Recognition</title>
+  <style>
+/* ==========================================================================
+   Tonewise Speech Emotion Recognition - Stylesheet
+   Theme Colors matching design reference:
+   Page: #0f1413 | Panels: #18211f | Borders: #26332f | Well: #0f1716
+   Accent Teal: #2dd4bf | Dark Teal: #0f7a6d | Muted Text: #9aa8a4 | Muted Bars: #4a6560
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg-page: #0f1413;
+  --bg-panel: #18211f;
+  --bg-panel-hover: #1f2b29;
+  --bg-well: #0f1716;
+  --border-color: #26332f;
+  --border-focus: #2dd4bf;
+  
+  --accent-teal: #2dd4bf;
+  --accent-teal-hover: #26bba8;
+  --btn-record: #0f7a6d;
+  --btn-record-hover: #138f80;
+  --btn-record-active: #ef4444;
+  
+  --text-primary: #f8fafc;
+  --text-muted: #9aa8a4;
+  --bar-muted: #4a6560;
+  
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --success: #10b981;
+
+  --radius-panel: 22px;
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+  
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible focus styling */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Header & Navigation
+   ========================================================================== */
+.site-header {
+  border-bottom: 1px solid var(--border-color);
+  background-color: rgba(15, 20, 19, 0.95);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 0.85rem 1.75rem;
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.brand-logo-icon {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.logo-bar {
+  width: 3.5px;
+  background-color: var(--accent-teal);
+  border-radius: 2px;
+  display: inline-block;
+}
+.logo-bar:nth-child(1) { height: 12px; }
+.logo-bar:nth-child(2) { height: 20px; }
+.logo-bar:nth-child(3) { height: 16px; }
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.brand-tagline {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
+.nav-link.active {
+  color: var(--accent-teal);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Main Content Layout
+   ========================================================================== */
+.main-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 3rem;
+  flex: 1;
+}
+
+.view-section {
+  display: none;
+}
+.view-section.active {
+  display: block;
+}
+
+/* Analysis Screen Two-Column Grid */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Card Containers */
+.panel-card {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-panel);
+  padding: 1.75rem;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   Left Column: Audio Card & Controls
+   ========================================================================== */
+.audio-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+
+.file-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.btn-upload {
+  background-color: #1a2523;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+.btn-upload:hover {
+  background-color: #22302e;
+  border-color: var(--bar-muted);
+}
+
+.btn-record {
+  background-color: var(--btn-record);
+  color: var(--text-primary);
+}
+.btn-record:hover {
+  background-color: var(--btn-record-hover);
+}
+.btn-record.recording {
+  background-color: var(--btn-record-active);
+  animation: pulse-red 1.5s infinite;
+}
+
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Waveform Well */
+.waveform-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.1rem;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.waveform-canvas {
+  width: 100%;
+  height: 75px;
+  display: block;
+}
+
+/* Audio Player Bottom Controls */
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.btn-play-pause {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #f8fafc;
+  color: #0f1413;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+.btn-play-pause:hover {
+  background-color: var(--accent-teal);
+  transform: scale(1.04);
+}
+.btn-play-pause svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.time-display {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Left Column: Emotion Over Time
+   ========================================================================== */
+.timeline-section {
+  margin-top: 1.5rem;
+}
+
+.section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+}
+
+.timeline-cards-row {
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-behavior: smooth;
+}
+
+.timeline-cards-row::-webkit-scrollbar {
+  height: 6px;
+}
+.timeline-cards-row::-webkit-scrollbar-track {
+  background: var(--bg-well);
+  border-radius: 3px;
+}
+.timeline-cards-row::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.timeline-card {
+  flex: 0 0 auto;
+  min-width: 95px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.timeline-card:hover {
+  border-color: var(--bar-muted);
+  background-color: var(--bg-panel-hover);
+}
+
+.timeline-card.active {
+  border-color: var(--accent-teal);
+  background-color: rgba(45, 212, 191, 0.08);
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.2);
+}
+
+.timeline-card-time {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.25rem;
+}
+
+.timeline-card-emotion {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.timeline-card-conf {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.timeline-card.loading {
+  opacity: 0.6;
+  animation: pulse-card 1.2s infinite;
+}
+@keyframes pulse-card {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.timeline-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 0.5rem 0;
+}
+
+/* ==========================================================================
+   Right Column: Dominant Emotion & Probability Bars
+   ========================================================================== */
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 440px;
+}
+
+.dominant-group {
+  margin-bottom: 1.75rem;
+}
+
+.dominant-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+  text-transform: capitalize;
+}
+
+.dominant-emotion-text {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-teal);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.35rem;
+  text-transform: capitalize;
+}
+
+.confidence-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Probability Bars */
+.probabilities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+.prob-row {
+  display: grid;
+  grid-template-columns: 75px 1fr 42px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.prob-name {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.prob-track {
+  width: 100%;
+  height: 6px;
+  background-color: var(--bg-well);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.prob-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  background-color: var(--bar-muted);
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.prob-row.top-rank .prob-fill {
+  background-color: var(--accent-teal);
+}
+
+.prob-value {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-weight: 500;
+}
+
+/* Live Status Line (Replaces Placeholder text) */
+.live-status-box {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(38, 51, 47, 0.7);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bar-muted);
+  flex-shrink: 0;
+}
+.status-dot.active {
+  background-color: var(--accent-teal);
+  box-shadow: 0 0 8px var(--accent-teal);
+  animation: pulse-dot 1.5s infinite;
+}
+.status-dot.error {
+  background-color: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.status-text {
+  flex: 1;
+}
+.status-text.error-text {
+  color: #fca5a5;
+}
+
+/* ==========================================================================
+   History View Styles
+   ========================================================================== */
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.btn-secondary {
+  background-color: #1a2523;
+  border-color: var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  padding: 0.4rem 0.9rem;
+}
+.btn-secondary:hover {
+  color: var(--text-primary);
+  border-color: var(--bar-muted);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.history-item:hover {
+  border-color: var(--bar-muted);
+  background-color: #141e1c;
+}
+
+.history-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.history-filename {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.history-timestamp {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.history-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.emotion-tag {
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
+  background-color: rgba(45, 212, 191, 0.15);
+  color: var(--accent-teal);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  text-transform: capitalize;
+}
+
+/* ==========================================================================
+   Model Info View Styles
+   ========================================================================== */
+.model-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+@media (max-width: 800px) {
+  .model-info-grid { grid-template-columns: 1fr; }
+}
+
+.model-spec-card {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+}
+.model-spec-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-teal);
+  margin-bottom: 0.75rem;
+}
+.model-spec-list {
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.model-spec-list li {
+  display: flex;
+  justify-content: space-between;
+}
+.model-spec-list strong {
+  color: var(--text-primary);
+}
+
+.figure-container {
+  margin-top: 1.5rem;
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 1rem;
+  text-align: center;
+}
+.figure-container img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+.figure-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
+}
+
+</style>
+</head>
+<body>
+
+  <!-- Site Header & Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="#analyze" class="brand-wrapper" aria-label="Tonewise home">
+        <div class="brand-logo-icon" aria-hidden="true">
+          <span class="logo-bar"></span>
+          <span class="logo-bar"></span>
+          <span class="logo-bar"></span>
+        </div>
+        <span class="brand-title">Tonewise</span>
+        <span class="brand-tagline">Speech emotion recognition</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="#analyze" class="nav-link active">Analyze</a>
+        <a href="#history" class="nav-link">History</a>
+        <a href="#model" class="nav-link">Model</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Viewports -->
+  <main class="main-wrapper">
+
+    <!-- VIEW 1: ANALYZE (Main Screen) -->
+    <section id="view-analyze" class="view-section active" aria-label="Audio analysis workspace">
+      <div class="analysis-grid">
+
+        <!-- Left Column: Audio Card & Emotion Over Time -->
+        <div class="left-column">
+
+          <!-- Audio Player Card -->
+          <div class="panel-card audio-card">
+            <div class="audio-card-header">
+              <div class="file-info">
+                <h2 id="audio-file-name" class="file-name">interview_clip_03.wav</h2>
+                <span id="audio-file-meta" class="file-meta">Sample file, 0:30, 16 kHz, mono</span>
+              </div>
+
+              <div class="action-buttons">
+                <input type="file" id="audio-file-input" accept="audio/*" style="display: none;" aria-label="Choose audio file">
+                <button id="upload-btn" class="btn btn-upload" aria-label="Upload audio file">
+                  Upload audio
+                </button>
+                <button id="record-btn" class="btn btn-record" aria-label="Record audio from microphone">
+                  Record
+                </button>
+              </div>
+            </div>
+
+            <!-- Waveform Canvas Well -->
+            <div class="waveform-well" title="Click anywhere to seek">
+              <canvas id="waveform-canvas" class="waveform-canvas" aria-label="Interactive audio waveform"></canvas>
+            </div>
+
+            <!-- Controls (Play / Pause & Duration) -->
+            <div class="audio-controls">
+              <button id="play-pause-btn" class="btn-play-pause" aria-label="Play audio">
+                <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              </button>
+              <span id="time-display" class="time-display">0:18 / 0:30</span>
+            </div>
+          </div>
+
+          <!-- Emotion Over Time Section -->
+          <div class="timeline-section">
+            <h3 class="section-title">Emotion over time</h3>
+            <div id="timeline-cards-row" class="timeline-cards-row" role="region" aria-label="Timeline cards">
+              <!-- Rendered dynamically by app.js -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Dominant Emotion & Probability Breakdown -->
+        <div class="right-column">
+          <div class="panel-card result-panel">
+
+            <div>
+              <div class="dominant-group">
+                <div class="dominant-label">Dominant emotion</div>
+                <div id="dominant-emotion-text" class="dominant-emotion-text">Happy</div>
+                <div id="confidence-subtitle" class="confidence-subtitle">78% confidence across the full clip</div>
+              </div>
+
+              <!-- Probability Bars Container -->
+              <div id="probabilities-list" class="probabilities-list" aria-label="Class probability bars">
+                <!-- Rendered dynamically by app.js -->
+              </div>
+            </div>
+
+            <!-- Live Status Line (Replaces placeholder footnote) -->
+            <div id="live-status-box" class="live-status-box" aria-live="polite">
+              <span id="status-dot" class="status-dot"></span>
+              <span id="status-text" class="status-text">Ready. Upload an audio clip or press Record to analyze real speech emotion.</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: HISTORY -->
+    <section id="view-history" class="view-section" aria-label="Past analysis history">
+      <div class="panel-card">
+        <div class="history-header">
+          <h2 class="section-title" style="font-size: 1.15rem; margin-bottom: 0;">Analysis History</h2>
+          <button id="btn-clear-history" class="btn btn-secondary" aria-label="Clear all analysis history">
+            Clear history
+          </button>
+        </div>
+
+        <div id="history-list-container" class="history-list">
+          <!-- Populated from localStorage -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MODEL INFO -->
+    <section id="view-model" class="view-section" aria-label="Model specifications and benchmark">
+      <div class="panel-card">
+        <h2 class="section-title" style="font-size: 1.15rem; margin-bottom: 0.5rem;">HuBERT Emotion Recognition Model</h2>
+        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.5rem;">
+          Self-supervised speech representation architecture trained on the RAVDESS benchmark dataset to capture vocal prosody, pitch contours, and spectral energy shifts.
+        </p>
+
+        <div class="model-info-grid">
+          <div class="model-spec-card">
+            <div class="model-spec-title">Architecture & Backbone</div>
+            <ul class="model-spec-list">
+              <li><span>Pretrained Model:</span> <strong>HuBERT-base (ls960)</strong></li>
+              <li><span>Hidden States:</span> <strong>768 dimensions</strong></li>
+              <li><span>Feature Pooling:</span> <strong>Temporal Mean-Pooling</strong></li>
+              <li><span>Classification Head:</span> <strong>Logistic Regression (Balanced)</strong></li>
+            </ul>
+          </div>
+
+          <div class="model-spec-card">
+            <div class="model-spec-title">Input & Preprocessing</div>
+            <ul class="model-spec-list">
+              <li><span>Target Sampling Rate:</span> <strong>16,000 Hz</strong></li>
+              <li><span>Audio Channel:</span> <strong>Single (Mono)</strong></li>
+              <li><span>Format:</span> <strong>16-bit PCM WAV</strong></li>
+              <li><span>Minimum Duration:</span> <strong>1.0 second (Guardrail enforced)</strong></li>
+            </ul>
+          </div>
+
+          <div class="model-spec-card">
+            <div class="model-spec-title">Classes & Dataset</div>
+            <ul class="model-spec-list">
+              <li><span>Target Emotions:</span> <strong>Angry, Happy, Neutral, Sad</strong></li>
+              <li><span>Dataset:</span> <strong>RAVDESS (24 Professional Actors)</strong></li>
+              <li><span>Splitting Strategy:</span> <strong>Speaker-Wise (Zero Actor Leakage)</strong></li>
+              <li><span>Actors Partition:</span> <strong>Train (1-14), Val (15-18), Test (19-24)</strong></li>
+            </ul>
+          </div>
+
+          <div class="model-spec-card">
+            <div class="model-spec-title">Validation Protocol</div>
+            <ul class="model-spec-list">
+              <li><span>Baseline Model:</span> <strong>MFCC (80-D) + RBF-SVM</strong></li>
+              <li><span>Benchmark Split:</span> <strong>Unseen Test Actors Only</strong></li>
+              <li><span>Evaluation Metrics:</span> <strong>Accuracy & Macro-F1</strong></li>
+              <li><span>Inference Mode:</span> <strong>Frozen Encoder Feature Extraction</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Noise Robustness Chart (Only shown if reachable over HTTP) -->
+        <div class="figure-container">
+          <img src="reports/figures/noise_robustness_curve.png" alt="Noise Robustness Degradation Curve" onerror="this.parentElement.style.display='none'">
+          <div class="figure-caption">Figure: Model classification accuracy under additive Gaussian noise across decreasing SNR levels.</div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+/**
+ * Tonewise - Speech Emotion Recognition Web Application
+ * Client-side Controller & Audio Processing Engine
+ */
+
+// Single API Base configuration (Relative by default)
+const API_BASE = "";
+
+// Global State
+const state = {
+  audioContext: null,
+  audioElement: new Audio(),
+  currentFile: null,
+  currentFileName: "interview_clip_03.wav",
+  isPlaceholder: true,
+  decodedBuffer: null,
+  mono16kSamples: null,
+  duration: 30.0,
+  isPlaying: false,
+  isRecording: false,
+  mediaRecorder: null,
+  recordingChunks: [],
+  waveformBars: [],
+  timelineWindows: [],
+  currentAnalysis: null
+};
+
+// ==========================================================================
+// Initialization & Routing
+// ==========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  initRouting();
+  initWaveformCanvas();
+  initAudioEvents();
+  initControls();
+  renderHistoryView();
+  
+  // Initial placeholder state matching design mockup
+  renderInitialPlaceholder();
+});
+
+function initRouting() {
+  function handleHash() {
+    const hash = window.location.hash.toLowerCase() || "#analyze";
+    const navLinks = document.querySelectorAll(".nav-link");
+    const views = document.querySelectorAll(".view-section");
+
+    views.forEach(v => v.classList.remove("active"));
+    navLinks.forEach(link => link.classList.remove("active"));
+
+    if (hash === "#history") {
+      document.getElementById("view-history")?.classList.add("active");
+      document.querySelector('[href="#history"]')?.classList.add("active");
+      renderHistoryView();
+    } else if (hash === "#model") {
+      document.getElementById("view-model")?.classList.add("active");
+      document.querySelector('[href="#model"]')?.classList.add("active");
+    } else {
+      document.getElementById("view-analyze")?.classList.add("active");
+      document.querySelector('[href="#analyze"]')?.classList.add("active");
+    }
+  }
+
+  window.addEventListener("hashchange", handleHash);
+  handleHash();
+}
+
+// ==========================================================================
+// Audio Processing & Conversion (16 kHz Mono 16-bit PCM WAV)
+// ==========================================================================
+async function convertAudioTo16kMonoWav(fileOrBlob) {
+  const arrayBuffer = await fileOrBlob.arrayBuffer();
+  
+  const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+  const tempCtx = new AudioCtxClass();
+  const decodedBuffer = await tempCtx.decodeAudioData(arrayBuffer);
+  tempCtx.close();
+
+  const targetSampleRate = 16000;
+  const numChannels = 1;
+  const targetLength = Math.ceil(decodedBuffer.duration * targetSampleRate);
+
+  // Offline audio context for deterministic resampling to 16 kHz
+  const offlineCtx = new OfflineAudioContext(numChannels, targetLength, targetSampleRate);
+  const source = offlineCtx.createBufferSource();
+  source.buffer = decodedBuffer;
+  source.connect(offlineCtx.destination);
+  source.start(0);
+
+  const renderedBuffer = await offlineCtx.startRendering();
+  const samples = renderedBuffer.getChannelData(0);
+
+  // Encode Float32Array to 16-bit PCM WAV
+  const wavBlob = encodeWAV(samples, targetSampleRate);
+
+  return {
+    wavBlob,
+    duration: decodedBuffer.duration,
+    samples,
+    sampleRate: targetSampleRate
+  };
+}
+
+function encodeWAV(samples, sampleRate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+
+  function writeString(offset, string) {
+    for (let i = 0; i < string.length; i++) {
+      view.setUint8(offset + i, string.charCodeAt(i));
+    }
+  }
+
+  /* RIFF chunk descriptor */
+  writeString(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeString(8, 'WAVE');
+  /* fmt sub-chunk */
+  writeString(12, 'fmt ');
+  view.setUint32(16, 16, true); // Subchunk1Size (16 for PCM)
+  view.setUint16(20, 1, true);  // AudioFormat (1 for PCM)
+  view.setUint16(22, 1, true);  // NumChannels (1 = Mono)
+  view.setUint32(24, sampleRate, true); // SampleRate (16000)
+  view.setUint32(28, sampleRate * 2, true); // ByteRate (SampleRate * BlockAlign)
+  view.setUint16(32, 2, true);  // BlockAlign (NumChannels * BitsPerSample/8 = 2)
+  view.setUint16(34, 16, true); // BitsPerSample (16-bit)
+  /* data sub-chunk */
+  writeString(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+
+  // Write 16-bit PCM samples with clipping protection
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+
+  return new Blob([view], { type: 'audio/wav' });
+}
+
+// ==========================================================================
+// Waveform Visualizer & Audio Player Sync
+// ==========================================================================
+const TOTAL_WAVEFORM_BARS = 90;
+
+function initWaveformCanvas() {
+  const canvas = document.getElementById("waveform-canvas");
+  if (!canvas) return;
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * (window.devicePixelRatio || 1);
+    canvas.height = rect.height * (window.devicePixelRatio || 1);
+    drawWaveform();
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  // Click & drag seeking
+  canvas.addEventListener("click", (e) => {
+    if (!state.duration || state.duration <= 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const progress = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    state.audioElement.currentTime = progress * state.duration;
+    updatePlaybackTime();
+    drawWaveform();
+  });
+}
+
+function computeWaveformBars(samples, numBars = TOTAL_WAVEFORM_BARS) {
+  if (!samples || samples.length === 0) return generatePlaceholderBars(numBars);
+
+  const blockSize = Math.floor(samples.length / numBars);
+  const bars = [];
+
+  for (let i = 0; i < numBars; i++) {
+    const start = i * blockSize;
+    const end = Math.min(start + blockSize, samples.length);
+    let sum = 0;
+    let peak = 0;
+
+    for (let j = start; j < end; j++) {
+      const absVal = Math.abs(samples[j]);
+      if (absVal > peak) peak = absVal;
+      sum += absVal * absVal;
+    }
+
+    const rms = Math.sqrt(sum / (end - start || 1));
+    // Blend RMS and peak for aesthetic musical waveform
+    const val = rms * 0.7 + peak * 0.3;
+    bars.push(val);
+  }
+
+  // Normalize heights to 0.15 - 0.95 range
+  const max = Math.max(...bars, 0.01);
+  return bars.map(b => Math.max(0.12, Math.min(0.95, (b / max) * 0.95)));
+}
+
+function generatePlaceholderBars(numBars = TOTAL_WAVEFORM_BARS) {
+  const bars = [];
+  for (let i = 0; i < numBars; i++) {
+    // Elegant organic wave shape matching design mockup
+    const t = i / numBars;
+    const envelope = Math.sin(t * Math.PI);
+    const wave = 0.35 + 0.55 * envelope * (0.6 + 0.4 * Math.sin(i * 0.45));
+    bars.push(Math.max(0.15, Math.min(0.9, wave)));
+  }
+  return bars;
+}
+
+function drawWaveform() {
+  const canvas = document.getElementById("waveform-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  const bars = state.waveformBars.length > 0 
+    ? state.waveformBars 
+    : generatePlaceholderBars(TOTAL_WAVEFORM_BARS);
+
+  const numBars = bars.length;
+  const barWidth = (width / numBars) * 0.58;
+  const spacing = (width - numBars * barWidth) / (numBars - 1);
+  const currentRatio = state.duration > 0 
+    ? (state.audioElement.currentTime / state.duration) 
+    : 0;
+
+  for (let i = 0; i < numBars; i++) {
+    const x = i * (barWidth + spacing);
+    const barHeight = Math.max(4, bars[i] * height * 0.85);
+    const y = (height - barHeight) / 2;
+    const barFraction = (i + 0.5) / numBars;
+
+    // Played portion is accent teal (#2dd4bf), unplayed is muted slate (#4a6560)
+    ctx.fillStyle = barFraction <= currentRatio ? "#2dd4bf" : "#4a6560";
+
+    // Draw rounded vertical bar
+    roundRect(ctx, x, y, barWidth, barHeight, barWidth / 2);
+    ctx.fill();
+  }
+}
+
+function roundRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function initAudioEvents() {
+  const audio = state.audioElement;
+
+  audio.addEventListener("timeupdate", () => {
+    updatePlaybackTime();
+    drawWaveform();
+    highlightActiveTimelineCard();
+  });
+
+  audio.addEventListener("ended", () => {
+    state.isPlaying = false;
+    updatePlayPauseButton();
+    drawWaveform();
+  });
+
+  audio.addEventListener("play", () => {
+    state.isPlaying = true;
+    updatePlayPauseButton();
+  });
+
+  audio.addEventListener("pause", () => {
+    state.isPlaying = false;
+    updatePlayPauseButton();
+  });
+}
+
+function updatePlayPauseButton() {
+  const btn = document.getElementById("play-pause-btn");
+  if (!btn) return;
+  if (state.isPlaying) {
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+    btn.setAttribute("aria-label", "Pause audio");
+  } else {
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+    btn.setAttribute("aria-label", "Play audio");
+  }
+}
+
+function updatePlaybackTime() {
+  const timeDisplay = document.getElementById("time-display");
+  if (!timeDisplay) return;
+  const current = state.audioElement.currentTime || 0;
+  const total = state.duration || 0;
+  timeDisplay.textContent = `${formatTime(current)} / ${formatTime(total)}`;
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+// ==========================================================================
+// User Input: File Upload & Microphone Recording
+// ==========================================================================
+function initControls() {
+  const fileInput = document.getElementById("audio-file-input");
+  const uploadBtn = document.getElementById("upload-btn");
+  const recordBtn = document.getElementById("record-btn");
+  const playPauseBtn = document.getElementById("play-pause-btn");
+
+  if (uploadBtn && fileInput) {
+    uploadBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        await handleAudioSource(file, file.name);
+      }
+      fileInput.value = "";
+    });
+  }
+
+  if (recordBtn) {
+    recordBtn.addEventListener("click", toggleRecording);
+  }
+
+  if (playPauseBtn) {
+    playPauseBtn.addEventListener("click", () => {
+      if (!state.audioElement.src) return;
+      if (state.audioElement.paused) {
+        state.audioElement.play().catch(e => console.warn("Playback error:", e));
+      } else {
+        state.audioElement.pause();
+      }
+    });
+  }
+}
+
+async function handleAudioSource(fileOrBlob, fileName) {
+  try {
+    setStatus("Decoding & preparing 16 kHz mono WAV...", "active");
+    state.isPlaceholder = false;
+    state.currentFileName = fileName;
+
+    // Convert audio to 16 kHz mono WAV
+    const converted = await convertAudioTo16kMonoWav(fileOrBlob);
+    state.duration = converted.duration;
+    state.mono16kSamples = converted.samples;
+    state.currentFile = converted.wavBlob;
+
+    // Bind to audio element for playback
+    const audioUrl = URL.createObjectURL(converted.wavBlob);
+    state.audioElement.src = audioUrl;
+    state.audioElement.currentTime = 0;
+
+    // Update Header Text
+    document.getElementById("audio-file-name").textContent = fileName;
+    document.getElementById("audio-file-meta").textContent = 
+      `${formatTime(converted.duration)}, 16 kHz, mono`;
+
+    // Compute waveform bars & render
+    state.waveformBars = computeWaveformBars(converted.samples, TOTAL_WAVEFORM_BARS);
+    drawWaveform();
+    updatePlaybackTime();
+    updatePlayPauseButton();
+
+    // Check duration guardrail (backend requires >= 1.0s)
+    if (converted.duration < 1.0) {
+      setStatus(`Audio duration is too short (${converted.duration.toFixed(2)}s). Speech Emotion Recognition requires at least 1.0s of active speech.`, "error");
+      renderErrorState("Duration under 1.0s");
+      return;
+    }
+
+    // Run Full-Clip Analysis and Timeline Slicing
+    await runFullAnalysis(converted.wavBlob, converted.samples, converted.duration, fileName);
+
+  } catch (err) {
+    console.error("Audio conversion error:", err);
+    setStatus(`Failed to decode audio: ${err.message}`, "error");
+    renderErrorState(err.message);
+  }
+}
+
+// ==========================================================================
+// Microphone MediaRecorder
+// ==========================================================================
+async function toggleRecording() {
+  const recordBtn = document.getElementById("record-btn");
+
+  if (!state.isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      state.recordingChunks = [];
+      state.mediaRecorder = new MediaRecorder(stream);
+
+      state.mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) state.recordingChunks.push(e.data);
+      };
+
+      state.mediaRecorder.onstop = async () => {
+        const rawBlob = new Blob(state.recordingChunks, { type: "audio/webm" });
+        stream.getTracks().forEach(track => track.stop());
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        await handleAudioSource(rawBlob, `live_record_${timestamp.replace(/:/g, '-')}.wav`);
+      };
+
+      state.mediaRecorder.start();
+      state.isRecording = true;
+      recordBtn.classList.add("recording");
+      recordBtn.innerHTML = `<span>■</span> Stop`;
+      recordBtn.setAttribute("aria-label", "Stop recording voice");
+      setStatus("Recording voice... Speak clearly into the microphone.", "active");
+    } catch (err) {
+      console.error("Microphone access error:", err);
+      setStatus(`Microphone error: ${err.message}. Ensure permissions are granted.`, "error");
+    }
+  } else {
+    state.mediaRecorder.stop();
+    state.isRecording = false;
+    recordBtn.classList.remove("recording");
+    recordBtn.innerHTML = `Record`;
+    recordBtn.setAttribute("aria-label", "Record audio from microphone");
+    setStatus("Processing recorded speech...", "active");
+  }
+}
+
+// ==========================================================================
+// Backend API Integration: Full-Clip & Sliced Timeline
+// ==========================================================================
+async function runFullAnalysis(wavBlob, samples, duration, fileName) {
+  setStatus("Analyzing speech emotion with HuBERT...", "active");
+
+  try {
+    // 1. Post Whole Clip to /predict
+    const formData = new FormData();
+    formData.append("file", wavBlob, fileName);
+
+    const response = await fetch(`${API_BASE}/predict`, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      let errorDetail = `Server error (HTTP ${response.status})`;
+      try {
+        const errJson = await response.json();
+        if (errJson.detail) errorDetail = errJson.detail;
+      } catch (_) {}
+      throw new Error(errorDetail);
+    }
+
+    const data = await response.json();
+    const result = data.result;
+
+    // Render Dominant Emotion and Probability Bars
+    renderDominantResult(result.predicted_emotion, result.confidence, result.probabilities);
+    setStatus("Analysis complete. Real-time emotion breakdown active.", "success");
+
+    // 2. Generate Client-Side 6-second Windows Timeline
+    const timelineData = await runEmotionOverTime(samples, duration);
+
+    // 3. Save Analysis to LocalStorage History
+    saveToHistory({
+      fileName,
+      duration: formatTime(duration),
+      predicted_emotion: result.predicted_emotion,
+      confidence: result.confidence,
+      probabilities: result.probabilities,
+      timeline: timelineData,
+      date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+    });
+
+  } catch (err) {
+    console.error("Prediction error:", err);
+    if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+      setStatus("Backend unreachable. Please verify server is running on port 8000.", "error");
+    } else {
+      setStatus(err.message, "error");
+    }
+    renderErrorState(err.message);
+  }
+}
+
+/**
+ * Slices 16kHz audio into consecutive 6-second windows.
+ * Merges final pieces shorter than 1.0s into the previous window.
+ * Executes at most 2 requests concurrently.
+ */
+async function runEmotionOverTime(samples, duration) {
+  const sampleRate = 16000;
+  const totalSamples = samples.length;
+  const windowSamples = 6 * sampleRate;
+  const minTailSamples = 1.0 * sampleRate;
+
+  const slices = [];
+  let startIdx = 0;
+
+  if (duration <= 6.0) {
+    slices.push({
+      startSec: 0,
+      endSec: duration,
+      label: "0:00",
+      samples: samples
+    });
+  } else {
+    while (startIdx < totalSamples) {
+      let endIdx = startIdx + windowSamples;
+      const remainingAfter = totalSamples - endIdx;
+
+      // Merge final piece under 1.0s into this window
+      if (remainingAfter > 0 && remainingAfter < minTailSamples) {
+        endIdx = totalSamples;
+      } else if (endIdx > totalSamples) {
+        endIdx = totalSamples;
+      }
+
+      const startSec = startIdx / sampleRate;
+      const endSec = endIdx / sampleRate;
+      slices.push({
+        startSec,
+        endSec,
+        label: formatTime(startSec),
+        samples: samples.subarray(startIdx, endIdx)
+      });
+
+      startIdx = endIdx;
+    }
+  }
+
+  // Pre-render skeleton timeline cards in the UI
+  const timelineRow = document.getElementById("timeline-cards-row");
+  timelineRow.innerHTML = "";
+  state.timelineWindows = slices;
+
+  slices.forEach((slice, idx) => {
+    const card = document.createElement("div");
+    card.className = "timeline-card loading";
+    card.id = `timeline-card-${idx}`;
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Seek to ${slice.label}`);
+    card.innerHTML = `
+      <div class="timeline-card-time">${slice.label}</div>
+      <div class="timeline-card-emotion">...</div>
+      <div class="timeline-card-conf">--%</div>
+    `;
+
+    card.addEventListener("click", () => {
+      state.audioElement.currentTime = slice.startSec;
+      if (state.audioElement.paused) state.audioElement.play().catch(() => {});
+      highlightActiveTimelineCard();
+    });
+
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        card.click();
+      }
+    });
+
+    timelineRow.appendChild(card);
+  });
+
+  // Concurrency-limited worker pool (Max 2 simultaneous requests)
+  const tasks = slices.map((slice, idx) => async () => {
+    try {
+      const sliceWav = encodeWAV(slice.samples, sampleRate);
+      const fd = new FormData();
+      fd.append("file", sliceWav, `slice_${idx}.wav`);
+
+      const resp = await fetch(`${API_BASE}/predict`, {
+        method: "POST",
+        body: fd
+      });
+
+      if (!resp.ok) throw new Error("Window failed");
+      const data = await resp.json();
+      const res = data.result;
+
+      updateTimelineCard(idx, res.predicted_emotion, res.confidence);
+      return {
+        label: slice.label,
+        startSec: slice.startSec,
+        endSec: slice.endSec,
+        emotion: res.predicted_emotion,
+        confidence: res.confidence
+      };
+    } catch (e) {
+      updateTimelineCard(idx, "Unavailable", 0);
+      return {
+        label: slice.label,
+        startSec: slice.startSec,
+        endSec: slice.endSec,
+        emotion: "Unavailable",
+        confidence: 0
+      };
+    }
+  });
+
+  const timelineResults = await runWithConcurrency(tasks, 2);
+  highlightActiveTimelineCard();
+  return timelineResults;
+}
+
+async function runWithConcurrency(tasks, limit = 2) {
+  const results = new Array(tasks.length);
+  let nextTaskIndex = 0;
+
+  async function worker() {
+    while (nextTaskIndex < tasks.length) {
+      const current = nextTaskIndex++;
+      results[current] = await tasks[current]();
+    }
+  }
+
+  const workers = Array.from(
+    { length: Math.min(limit, tasks.length) }, 
+    () => worker()
+  );
+  await Promise.all(workers);
+  return results;
+}
+
+function updateTimelineCard(idx, emotion, confidence) {
+  const card = document.getElementById(`timeline-card-${idx}`);
+  if (!card) return;
+
+  card.classList.remove("loading");
+  const emoElem = card.querySelector(".timeline-card-emotion");
+  const confElem = card.querySelector(".timeline-card-conf");
+
+  if (emotion === "Unavailable") {
+    emoElem.textContent = "Unavailable";
+    emoElem.style.color = "var(--text-muted)";
+    confElem.textContent = "--";
+  } else {
+    emoElem.textContent = capitalize(emotion);
+    emoElem.style.color = "var(--text-primary)";
+    confElem.textContent = `${Math.round(confidence * 100)}%`;
+  }
+}
+
+function highlightActiveTimelineCard() {
+  const curTime = state.audioElement.currentTime || 0;
+  state.timelineWindows.forEach((win, idx) => {
+    const card = document.getElementById(`timeline-card-${idx}`);
+    if (!card) return;
+    if (curTime >= win.startSec && curTime < win.endSec) {
+      card.classList.add("active");
+    } else {
+      card.classList.remove("active");
+    }
+  });
+}
+
+// ==========================================================================
+// View Rendering: Dominant Emotion & Dynamic Bars
+// ==========================================================================
+function renderDominantResult(emotion, confidence, probabilities) {
+  const emoElem = document.getElementById("dominant-emotion-text");
+  const confElem = document.getElementById("confidence-subtitle");
+  const barsContainer = document.getElementById("probabilities-list");
+
+  if (emoElem) {
+    emoElem.textContent = capitalize(emotion);
+  }
+  if (confElem) {
+    confElem.textContent = `${Math.round(confidence * 100)}% confidence across the full clip`;
+  }
+
+  if (barsContainer && probabilities) {
+    barsContainer.innerHTML = "";
+    // Sort probabilities descending by value
+    const sorted = Object.entries(probabilities).sort((a, b) => b[1] - a[1]);
+
+    sorted.forEach(([clsName, prob], rank) => {
+      const pct = Math.round(prob * 100);
+      const row = document.createElement("div");
+      row.className = `prob-row ${rank === 0 ? "top-rank" : ""}`;
+      row.innerHTML = `
+        <span class="prob-name">${capitalize(clsName)}</span>
+        <div class="prob-track">
+          <div class="prob-fill" style="width: 0%" data-width="${pct}%"></div>
+        </div>
+        <span class="prob-value">${pct}%</span>
+      `;
+      barsContainer.appendChild(row);
+
+      // Smooth bar transition animation
+      setTimeout(() => {
+        const fill = row.querySelector(".prob-fill");
+        if (fill) fill.style.width = `${pct}%`;
+      }, 50);
+    });
+  }
+}
+
+function renderErrorState(errorMessage) {
+  const emoElem = document.getElementById("dominant-emotion-text");
+  const confElem = document.getElementById("confidence-subtitle");
+  const barsContainer = document.getElementById("probabilities-list");
+
+  if (emoElem) emoElem.textContent = "--";
+  if (confElem) confElem.textContent = "Analysis unavailable";
+  if (barsContainer) {
+    barsContainer.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted); padding:1rem 0;">Error analyzing audio clip. Check status message below.</div>`;
+  }
+}
+
+function setStatus(text, type = "normal") {
+  const statusBox = document.getElementById("live-status-box");
+  const statusDot = document.getElementById("status-dot");
+  const statusText = document.getElementById("status-text");
+
+  if (!statusText || !statusDot) return;
+
+  statusDot.className = "status-dot";
+  statusText.className = "status-text";
+  statusText.textContent = text;
+
+  if (type === "active") {
+    statusDot.classList.add("active");
+  } else if (type === "error") {
+    statusDot.classList.add("error");
+    statusText.classList.add("error-text");
+  }
+}
+
+function renderInitialPlaceholder() {
+  document.getElementById("audio-file-name").textContent = "interview_clip_03.wav";
+  document.getElementById("audio-file-meta").textContent = "Sample file, 0:30, 16 kHz, mono";
+  document.getElementById("time-display").textContent = "0:18 / 0:30";
+
+  // Placeholder Bars
+  state.waveformBars = generatePlaceholderBars(TOTAL_WAVEFORM_BARS);
+  drawWaveform();
+
+  // Initial Timeline Mockup cards
+  const timelineRow = document.getElementById("timeline-cards-row");
+  if (timelineRow) {
+    timelineRow.innerHTML = `
+      <div class="timeline-card" style="cursor:default;"><div class="timeline-card-time">0:00</div><div class="timeline-card-emotion">Neutral</div><div class="timeline-card-conf">82%</div></div>
+      <div class="timeline-card" style="cursor:default;"><div class="timeline-card-time">0:06</div><div class="timeline-card-emotion">Happy</div><div class="timeline-card-conf">76%</div></div>
+      <div class="timeline-card" style="cursor:default;"><div class="timeline-card-time">0:12</div><div class="timeline-card-emotion">Happy</div><div class="timeline-card-conf">89%</div></div>
+      <div class="timeline-card active" style="cursor:default;"><div class="timeline-card-time">0:18</div><div class="timeline-card-emotion">Neutral</div><div class="timeline-card-conf">68%</div></div>
+      <div class="timeline-card" style="cursor:default;"><div class="timeline-card-time">0:24</div><div class="timeline-card-emotion">Happy</div><div class="timeline-card-conf">91%</div></div>
+    `;
+  }
+
+  // Placeholder dominant result
+  renderDominantResult("Happy", 0.78, {
+    happy: 0.78,
+    neutral: 0.14,
+    sad: 0.06,
+    angry: 0.02
+  });
+
+  setStatus("Ready. Upload an audio clip or press Record to analyze real speech emotion.");
+}
+
+// ==========================================================================
+// History Management (localStorage)
+// ==========================================================================
+function saveToHistory(item) {
+  try {
+    const list = JSON.parse(localStorage.getItem("tonewise_history") || "[]");
+    list.unshift({ id: Date.now(), ...item });
+    // Keep last 30 analyses
+    localStorage.setItem("tonewise_history", JSON.stringify(list.slice(0, 30)));
+    renderHistoryView();
+  } catch (e) {
+    console.warn("Could not save to localStorage:", e);
+  }
+}
+
+function renderHistoryView() {
+  const container = document.getElementById("history-list-container");
+  const clearBtn = document.getElementById("btn-clear-history");
+  if (!container) return;
+
+  const history = JSON.parse(localStorage.getItem("tonewise_history") || "[]");
+
+  if (history.length === 0) {
+    container.innerHTML = `<div style="color:var(--text-muted); font-size:0.9rem; padding:2rem 0; text-align:center;">No analysis history yet. Analyze an audio clip to see it recorded here.</div>`;
+    if (clearBtn) clearBtn.style.display = "none";
+    return;
+  }
+
+  if (clearBtn) {
+    clearBtn.style.display = "inline-flex";
+    clearBtn.onclick = () => {
+      localStorage.removeItem("tonewise_history");
+      renderHistoryView();
+    };
+  }
+
+  container.innerHTML = "";
+  history.forEach(item => {
+    const el = document.createElement("div");
+    el.className = "history-item";
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `Reopen analysis for ${item.fileName}`);
+    el.innerHTML = `
+      <div class="history-meta-group">
+        <span class="history-filename">${escapeHtml(item.fileName)}</span>
+        <span class="history-timestamp">${item.date} • ${item.duration}</span>
+      </div>
+      <div class="history-badge-group">
+        <span class="emotion-tag">${capitalize(item.predicted_emotion)} (${Math.round(item.confidence * 100)}%)</span>
+        <span style="color:var(--text-muted); font-size:0.8rem;">Open ➔</span>
+      </div>
+    `;
+
+    el.addEventListener("click", () => {
+      // Reopen in Analyze screen
+      document.getElementById("audio-file-name").textContent = item.fileName;
+      document.getElementById("audio-file-meta").textContent = `${item.duration}, 16 kHz, mono`;
+      renderDominantResult(item.predicted_emotion, item.confidence, item.probabilities);
+      
+      // Re-populate timeline cards
+      if (item.timeline && item.timeline.length > 0) {
+        const timelineRow = document.getElementById("timeline-cards-row");
+        timelineRow.innerHTML = "";
+        item.timeline.forEach((w, idx) => {
+          const card = document.createElement("div");
+          card.className = "timeline-card";
+          card.id = `timeline-card-${idx}`;
+          card.innerHTML = `
+            <div class="timeline-card-time">${w.label}</div>
+            <div class="timeline-card-emotion">${capitalize(w.emotion)}</div>
+            <div class="timeline-card-conf">${Math.round(w.confidence * 100)}%</div>
+          `;
+          timelineRow.appendChild(card);
+        });
+      }
+
+      setStatus(`Loaded analysis from history: ${item.fileName}`);
+      window.location.hash = "#analyze";
+    });
+
+    container.appendChild(el);
+  });
+}
+
+// Utility Helpers
+function capitalize(s) {
+  if (!s) return "";
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>'"]/g, 
+    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+  );
+}
+
+</script>
+</body>
+</html>
