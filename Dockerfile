@@ -22,7 +22,7 @@ COPY --chown=user:user frontend.html .
 COPY --chown=user:user api.py .
 
 
-EXPOSE 10000
+EXPOSE 7860
 
-CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT:-10000}"]
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "7860"]
 
